@@ -1,0 +1,4 @@
+{% extends "admin/base.html" %}
+{% block title %}Administrator audit · bitp{% endblock %}
+{% block admin_content %}<header class="admin-heading"><div><p class="section-label">administrator audit</p><h1>{{ admin.display_name }}</h1><p>{{ admin.email }}</p></div><a href="/admin/admins">Back to administrators</a></header>
+<section class="admin-section"><div class="activity-list">{% for event in events %}<div class="audit-row"><time>{{ event.created_at.strftime('%Y-%m-%d %H:%M') }}</time><strong>{{ event.action }}</strong><small>{{ event.audit_metadata }}</small></div>{% else %}<p class="empty">No audit events for this administrator.</p>{% endfor %}</div></section>{% endblock %}

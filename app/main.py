@@ -7,6 +7,7 @@ from app.api.router import api_router
 from app.lifespan import lifespan
 from app.web.admin import router as admin_router
 from app.web.admin_accounts import router as admin_accounts_router
+from app.web.admin_management import router as admin_management_router
 from app.web.auth import router as auth_router
 from app.web.public import router as public_router
 
@@ -22,6 +23,7 @@ def create_app() -> FastAPI:
     application.include_router(api_router)
     application.include_router(auth_router)
     application.include_router(admin_accounts_router)
+    application.include_router(admin_management_router)
     application.include_router(admin_router)
     application.include_router(public_router)
 

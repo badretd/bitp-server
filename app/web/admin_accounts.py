@@ -153,6 +153,7 @@ async def invite(
     email: Annotated[str, Form()],
     role: Annotated[AdminRole, Form()],
     display_name: Annotated[str, Form()] = "",
+    expiration_hours: Annotated[int | None, Form(ge=1, le=720)] = None,
     csrf_token: Annotated[str, Form()] = "",
 ) -> Response:
     require_csrf(request, csrf_token, settings)
@@ -163,7 +164,13 @@ async def invite(
         raise HTTPException(status_code=422, detail="Invalid email")
     try:
         invitation, token = await create_invitation(
-            session, settings, principal, email=email, role=role, display_name=display_name
+            session,
+            settings,
+            principal,
+            email=email,
+            role=role,
+            display_name=display_name,
+            ttl_hours=expiration_hours,
         )
     except PermissionError as exc:
         raise HTTPException(status_code=403) from exc

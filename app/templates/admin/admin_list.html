@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}Administrators · bitp{% endblock %}
+{% block admin_content %}
+<header class="admin-heading"><div><p class="section-label">access control</p><h1>Administrators</h1><p>Manage roles, account access, invitations, and active sessions.</p></div><a class="button" href="/admin/invitations/new">Invite administrator</a></header>
+<section class="admin-section table-scroll"><table class="admin-table"><thead><tr><th>Administrator</th><th>Role</th><th>Status</th><th>Created / last login</th><th>Invited by</th><th>Actions</th></tr></thead><tbody>
+{% for admin, inviter_name in admin_rows %}<tr>
+  <td><strong>{{ admin.display_name }}</strong><small>{{ admin.email }}</small></td>
+  <td><span class="status">{{ admin.role.value|replace('_', ' ') }}</span></td>
+  <td><span class="status {{ 'status-approved' if admin.is_active else 'status-rejected' }}">{{ 'active' if admin.is_active else 'disabled' }}</span></td>
+  <td><small>{{ admin.created_at.strftime('%Y-%m-%d %H:%M') }}<br>{{ admin.last_login_at.strftime('%Y-%m-%d %H:%M') if admin.last_login_at else 'never' }}</small></td>
+  <td><small>{{ 'root' if admin.created_by_root else (inviter_name or 'unknown') }}</small></td>
+  <td>{% if can_manage_admin(principal, admin.id, admin.role) %}<div class="admin-actions">
+    <form method="post" action="/admin/admins/{{ admin.id }}/role"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><select name="role" aria-label="New role for {{ admin.display_name }}">{% for role in roles if can_assign_role(principal, admin.id, role) %}<option value="{{ role.value }}" {{ 'selected' if role == admin.role }}>{{ role.value|replace('_', ' ') }}</option>{% endfor %}</select><button class="text-button">Change role</button></form>
+    <form method="post" action="/admin/admins/{{ admin.id }}/active"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="active" value="{{ 'false' if admin.is_active else 'true' }}">{% if principal.is_root and admin.is_active and admin.role.value == 'admin_manager' %}<label class="confirmation"><input type="checkbox" name="confirm_last_manager" value="true"> confirm if final manager</label>{% endif %}<button class="text-button {{ 'danger' if admin.is_active }}">{{ 'Disable' if admin.is_active else 'Reactivate' }}</button></form>
+    <form method="post" action="/admin/admins/{{ admin.id }}/sessions/revoke"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="text-button">Revoke sessions</button></form>
+    <a href="/admin/admins/{{ admin.id }}/audit">Audit history</a>
+  </div>{% else %}<small>No permitted actions</small>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="6">No administrators.</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="admin-section"><div class="section-head"><div><p class="section-label">pending access</p><h2>Invitations</h2></div></div><div class="invitation-list">
+{% for invitation in invitations %}<article><div><strong>{{ invitation.email }}</strong><small>{{ invitation.role.value|replace('_', ' ') }} · expires {{ invitation.expires_at.strftime('%Y-%m-%d %H:%M') }}</small></div><span class="status {{ 'status-pending' if invitation_is_active(invitation) else 'status-rejected' }}">{{ 'active' if invitation_is_active(invitation) else ('revoked' if invitation.revoked_at else 'expired') }}</span>{% if invitation_is_active(invitation) and can_invite_role(principal, invitation.role) %}<form method="post" action="/admin/invitations/{{ invitation.id }}/revoke"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="text-button danger">Revoke</button></form>{% endif %}</article>{% else %}<p class="empty">No pending invitations.</p>{% endfor %}
+</div></section>
+{% endblock %}

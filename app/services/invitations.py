@@ -31,6 +31,7 @@ async def create_invitation(
     email: str,
     role: AdminRole,
     display_name: str | None = None,
+    ttl_hours: int | None = None,
 ) -> tuple[AdminInvitation, str]:
     if not can_invite_role(principal, role):
         raise PermissionError("role cannot be invited")
@@ -43,7 +44,7 @@ async def create_invitation(
         invited_by_admin_id=principal.admin_id,
         invited_by_root=principal.is_root,
         expires_at=datetime.now(timezone.utc)  # noqa: UP017
-        + timedelta(hours=settings.INVITATION_TTL_HOURS),
+        + timedelta(hours=ttl_hours or settings.INVITATION_TTL_HOURS),
     )
     session.add(invitation)
     await session.flush()

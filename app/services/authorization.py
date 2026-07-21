@@ -34,3 +34,26 @@ def can_invite_role(principal: Principal, role: AdminRole) -> bool:
         AdminRole.MODERATOR,
         AdminRole.VIEWER,
     }
+
+
+def can_manage_admin(principal: Principal, target_id: object, target_role: AdminRole) -> bool:
+    """Return whether an actor may change state belonging to the target administrator."""
+    if principal.admin_id == target_id:
+        return False
+    if principal.is_root:
+        return True
+    return principal.role is AdminRole.ADMIN_MANAGER and target_role in {
+        AdminRole.MODERATOR,
+        AdminRole.VIEWER,
+    }
+
+
+def can_assign_role(principal: Principal, target_id: object, role: AdminRole) -> bool:
+    if principal.admin_id == target_id:
+        return False
+    if principal.is_root:
+        return True
+    return principal.role is AdminRole.ADMIN_MANAGER and role in {
+        AdminRole.MODERATOR,
+        AdminRole.VIEWER,
+    }
