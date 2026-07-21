@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Root login — bitp{% endblock %}
+{% block content %}
+<section class="auth shell" aria-labelledby="login-title">
+  <p class="section-label">restricted system</p>
+  <h1 id="login-title">Root login</h1>
+  <p class="auth-note">Bootstrap and emergency administration only.</p>
+  {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/admin/root-login" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="root-secret">Root secret</label>
+    <input id="root-secret" name="root_secret" type="password" required autocomplete="current-password" autofocus>
+    <button class="button" type="submit">Authenticate</button>
+  </form>
+</section>
+{% endblock %}

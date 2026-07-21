@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Administration — bitp{% endblock %}
+{% block content %}
+<section class="auth shell">
+  <p class="section-label">authenticated as {{ "root" if principal.is_root else principal.display_name }}</p>
+  <h1>Administration</h1>
+  <p class="auth-note">The moderation workspace arrives in Phase 6.</p>
+  {% if principal.is_root or principal.role.value == "admin_manager" %}
+  <p><a href="/admin/invitations/new">Invite an administrator</a></p>
+  {% endif %}
+  <form method="post" action="/admin/logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="button secondary" type="submit">Log out</button>
+  </form>
+</section>
+{% endblock %}

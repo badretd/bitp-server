@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Invitation created · bitp{% endblock %}
+{% block content %}<main class="auth shell"><section class="auth-card">
+  <h1>Invitation created</h1><p>Copy this URL now. The token is not stored and will not be displayed again.</p>
+  <label>Invitation URL <input value="{{ invitation_url }}" readonly></label>
+  <p><a href="/admin">Return to administration</a></p>
+</section></main>{% endblock %}

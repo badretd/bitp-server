@@ -4,7 +4,7 @@ import enum
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import BigInteger, DateTime, Enum, ForeignKey, Integer, String, Text, Uuid
+from sqlalchemy import JSON, BigInteger, DateTime, Enum, ForeignKey, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -18,6 +18,97 @@ class ModerationStatus(str, enum.Enum):
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"
+
+
+class ActorType(str, enum.Enum):
+    ROOT = "root"
+    ADMIN = "admin"
+    ANONYMOUS = "anonymous"
+    SYSTEM = "system"
+
+
+class AdminRole(str, enum.Enum):
+    ADMIN_MANAGER = "admin_manager"
+    MODERATOR = "moderator"
+    VIEWER = "viewer"
+
+
+class Admin(Base):
+    __tablename__ = "admins"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
+    display_name: Mapped[str] = mapped_column(String(100))
+    password_hash: Mapped[str] = mapped_column(String(512))
+    role: Mapped[AdminRole] = mapped_column(
+        Enum(AdminRole, name="admin_role", values_callable=lambda e: [x.value for x in e]),
+        index=True,
+    )
+    is_active: Mapped[bool] = mapped_column(default=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, onupdate=utc_now
+    )
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    invited_by_admin_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("admins.id"), index=True
+    )
+    created_by_root: Mapped[bool] = mapped_column(default=False)
+
+
+class AdminInvitation(Base):
+    __tablename__ = "admin_invitations"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(320), index=True)
+    display_name: Mapped[str | None] = mapped_column(String(100))
+    role: Mapped[AdminRole] = mapped_column(
+        Enum(AdminRole, name="admin_role", values_callable=lambda e: [x.value for x in e]),
+        index=True,
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    invited_by_admin_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("admins.id"), index=True
+    )
+    invited_by_root: Mapped[bool] = mapped_column(default=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class AdminSession(Base):
+    __tablename__ = "admin_sessions"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    admin_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("admins.id"), index=True)
+    is_root: Mapped[bool] = mapped_column(default=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    user_agent_hash: Mapped[str | None] = mapped_column(String(64))
+    ip_hash: Mapped[str | None] = mapped_column(String(64), index=True)
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    actor_type: Mapped[ActorType] = mapped_column(
+        Enum(ActorType, name="actor_type", values_callable=lambda e: [x.value for x in e]),
+        index=True,
+    )
+    actor_admin_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True)
+    action: Mapped[str] = mapped_column(String(100), index=True)
+    target_type: Mapped[str | None] = mapped_column(String(100))
+    target_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    audit_metadata: Mapped[dict[str, object]] = mapped_column("metadata", JSON, default=dict)
+    ip_hash: Mapped[str | None] = mapped_column(String(64), index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, index=True
+    )
 
 
 class Traveler(Base):

@@ -1,7 +1,8 @@
 # bitp server
 
-This repository contains the first three phases of the `bitp` digital traveler's FastAPI server:
-the application foundation, idempotent client submission API, and public journey website.
+This repository contains the first five phases of the `bitp` digital traveler's FastAPI server:
+the application foundation, idempotent client submission API, public journey website, and secure
+root and invited-administrator authentication.
 
 ## Architecture
 
@@ -10,12 +11,45 @@ the application foundation, idempotent client submission API, and public journey
 - `app/web` and `app/templates`: responsive, server-rendered public journey pages.
 - `app/config.py`: environment-only configuration validated by Pydantic Settings.
 - `app/database.py`: SQLAlchemy async engine, declarative metadata, and session factory.
-- `app/models.py`: traveler and visit persistence models.
+- `app/models.py`: traveler, visit, administrator, invitation, session, and audit models.
 - `app/services/screenshots.py`: bounded image validation, metadata stripping, and atomic storage.
 - `app/services/public_journey.py`: the approved-only query boundary shared by HTML and JSON.
-- `migrations`: Alembic's async migration environment and the Phase 1 baseline revision.
+- `app/services/authentication.py`, `authorization.py`, and `invitations.py`: centralized identity,
+  permission, password, session, and invitation boundaries.
+- `migrations`: Alembic's async migration environment and incremental schema revisions.
 
-Moderation and authentication belong to later phases.
+The moderation workflow and administrator account-management controls belong to later phases.
+
+## Root authentication
+
+`/admin/root-login` accepts the environment-backed root secret through a CSRF-protected POST form.
+Successful authentication creates an expiring, opaque server-side session; only its random token
+is placed in an `HttpOnly`, `SameSite` cookie (`Secure` in production). Only a keyed hash is stored
+in PostgreSQL. Logout revokes the record, and protected pages validate revocation and expiry on
+every request. Login failures are throttled per hashed peer address and all login/logout outcomes
+are appended to the audit log without credentials, raw addresses, or session tokens.
+
+The root secret must be long and randomly generated, stored in a deployment secret manager when
+possible, and never committed. Rotating it rejects future logins with the old value; existing
+database sessions remain active until expiry, logout, or explicit revocation. Set
+`ROOT_LOGIN_ENABLED=false` to reject all new root logins without invalidating existing sessions.
+Root login is intended only for bootstrap and emergencies. Use invited administrator accounts for
+day-to-day moderation once Phase 5 is deployed, and restrict `/admin/root-login` with production
+network policy where possible.
+
+## Administrator accounts and invitations
+
+Root may create invitations at `/admin/invitations/new` for any non-root role. An
+`ADMIN_MANAGER` may invite only `MODERATOR` and `VIEWER` accounts. Invitation URLs are displayed
+once; PostgreSQL stores only an HMAC of the random token. Acceptance is CSRF protected, expires,
+is single-use, and creates an Argon2id password hash plus a fresh opaque server-side session in
+one transaction. Administrators subsequently authenticate at `/admin/login`. Disabled accounts
+cannot log in and their existing sessions fail validation immediately.
+
+Permissions are centralized rather than inferred in route handlers: viewers have read-only admin
+access, moderators additionally receive moderation permission, managers receive lower-role
+administration permissions, and the environment-backed root principal is unrestricted. No model
+or invitation can represent the `ROOT` role.
 
 ## Public journey
 
@@ -118,6 +152,6 @@ The final image runs as the unprivileged `bitp` user. Terminate TLS at a trusted
 back up PostgreSQL and uploaded files, and run migrations as an explicit release step. Compose
 credentials are development-only.
 
-Current MVP limitations are intentional: moderation, authentication, broad application security
-headers, and production object storage arrive in subsequent phases. Until moderation exists,
+Current MVP limitations are intentional: moderation, administrator account management, and
+production object storage arrive in subsequent phases. Until moderation exists,
 approved records must be prepared directly in development data to appear publicly.
