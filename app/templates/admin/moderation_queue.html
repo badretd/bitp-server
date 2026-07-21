@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block title %}Moderation queue · bitp admin{% endblock %}
+{% block admin_content %}
+<header class="admin-heading"><div><p class="section-label">submissions</p><h1>Moderation queue</h1><p>{{ total }} matching visit{{ '' if total == 1 else 's' }}</p></div></header>
+<form class="filter-panel" method="get">
+  <label>Status<select name="status"><option value="" {% if filters.status is none %}selected{% endif %}>All</option>{% for item in ['pending','approved','rejected'] %}<option value="{{ item }}" {% if filters.status and filters.status.value == item %}selected{% endif %}>{{ item|title }}</option>{% endfor %}</select></label>
+  <label>From<input type="date" name="date_from" value="{{ filters.date_from or '' }}"></label><label>To<input type="date" name="date_to" value="{{ filters.date_to or '' }}"></label>
+  <label>Screenshot<select name="has_screenshot"><option value="">Either</option><option value="yes" {% if filters.has_screenshot is sameas true %}selected{% endif %}>Yes</option><option value="no" {% if filters.has_screenshot is sameas false %}selected{% endif %}>No</option></select></label>
+  <label>Platform<select name="platform"><option value="">All</option>{% for item in platforms %}<option value="{{ item }}" {% if filters.platform == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+  <label>Traveler UUID<input name="traveler_id" value="{{ filters.traveler_id or '' }}"></label><label>Location<input name="location" value="{{ filters.location or '' }}" maxlength="100"></label>
+  <button class="button" type="submit">Apply filters</button><a href="/admin/moderation">Reset</a>
+</form>
+{% if visits %}<div class="queue-list">{% for visit in visits %}
+<article class="queue-item">
+  <a class="queue-shot" href="/admin/submissions/{{ visit.id }}">{% if visit.screenshot_storage_key %}<img src="/admin/submissions/{{ visit.id }}/screenshot" loading="lazy" alt="Screenshot from {{ visit.location }}">{% else %}<span>No screenshot</span>{% endif %}</a>
+  <div><div class="visit-meta"><span class="status status-{{ visit.moderation_status.value }}">{{ visit.moderation_status.value }}</span><time>{{ visit.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</time></div><h2>{{ visit.location }}</h2><p class="note-preview">{{ visit.note }}</p><p class="technical">{{ visit.platform }} · client {{ visit.client_version }} · traveler {{ visit.traveler_id }}</p></div>
+  <a class="button secondary" href="/admin/submissions/{{ visit.id }}">Review</a>
+</article>{% endfor %}</div>{% else %}<p class="empty">No submissions match these filters.</p>{% endif %}
+{% if pages > 1 %}<nav class="pagination" aria-label="Queue pages">{% if page > 1 %}<a href="?page={{ page - 1 }}&status={{ filters.status.value if filters.status else '' }}">← Previous</a>{% endif %}<span>Page {{ page }} of {{ pages }}</span>{% if page < pages %}<a href="?page={{ page + 1 }}&status={{ filters.status.value if filters.status else '' }}">Next →</a>{% endif %}</nav>{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js" integrity="sha384-H5SrcfygHmAuTDZphMHqBJLc3FhssKjG7w/CeCpFReSfwBWDTKpkzPP8c+cLsK+V" crossorigin="anonymous" defer></script>
+{% endblock %}
+{% block content %}
+<div class="admin-shell shell">
+  <aside class="admin-nav">
+    <div><p class="section-label">moderation console</p><strong>authenticated as {{ "root" if principal.is_root else principal.display_name }}</strong></div>
+    <nav aria-label="Administration"><a href="/admin">Dashboard</a><a href="/admin/moderation">Submissions</a>{% if principal.is_root or principal.role.value == "admin_manager" %}<a href="/admin/invitations/new">Invite admin</a>{% endif %}</nav>
+    <form method="post" action="/admin/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="text-button" type="submit">Log out</button></form>
+  </aside>
+  <section class="admin-content">{% block admin_content %}{% endblock %}</section>
+</div>
+{% endblock %}

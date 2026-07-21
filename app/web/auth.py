@@ -130,26 +130,6 @@ async def root_login(
     return response
 
 
-@router.get("/admin", response_class=HTMLResponse)
-async def admin_home(
-    request: Request,
-    session: Annotated[AsyncSession, Depends(get_db_session)],
-    settings: Annotated[Settings, Depends(get_settings_from_request)],
-) -> Response:
-    principal = await get_principal(session, request.cookies.get(SESSION_COOKIE), settings)
-    if principal is None:
-        return RedirectResponse("/admin/root-login", status_code=status.HTTP_303_SEE_OTHER)
-    await session.commit()
-    csrf_token = create_csrf_token(settings)
-    response = templates.TemplateResponse(
-        request=request,
-        name="auth/root_home.html",
-        context={"csrf_token": csrf_token, "principal": principal},
-    )
-    _set_csrf_cookie(response, csrf_token, settings)
-    return response
-
-
 @router.post("/admin/logout")
 async def logout(
     request: Request,

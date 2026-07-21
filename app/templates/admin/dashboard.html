@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard · bitp admin{% endblock %}
+{% block admin_content %}
+<header class="admin-heading"><div><p class="section-label">overview</p><h1>Dashboard</h1></div><a class="button" href="/admin/moderation">Open queue</a></header>
+<div class="metric-grid">
+  <a href="/admin/moderation?status=pending"><span>Pending</span><strong>{{ stats.pending }}</strong></a>
+  <a href="/admin/moderation?status=approved"><span>Approved</span><strong>{{ stats.approved }}</strong></a>
+  <a href="/admin/moderation?status=rejected"><span>Rejected</span><strong>{{ stats.rejected }}</strong></a>
+  <div><span>Submitted today</span><strong>{{ stats.submitted_today }}</strong></div>
+  <div><span>Active admins</span><strong>{{ stats.active_admins }}</strong></div>
+  <div><span>Open invitations</span><strong>{{ stats.outstanding_invitations }}</strong></div>
+  {% if stats.recent_failed_logins is not none %}<div class="metric-warning"><span>Failed logins today</span><strong>{{ stats.recent_failed_logins }}</strong></div>{% endif %}
+</div>
+<section class="admin-section"><div class="section-head"><h2>Recent moderation</h2></div>
+{% if recent_events %}<div class="activity-list">{% for event in recent_events %}
+  <a href="/admin/submissions/{{ event.visit_id }}"><span class="status status-{{ event.new_status.value }}">{{ event.new_status.value }}</span><span>{{ event.visit.location }}</span><span>{{ "root" if event.performed_by_root else (event.moderator.display_name if event.moderator else "former admin") }}</span><time datetime="{{ event.created_at.isoformat() }}">{{ event.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</time></a>
+{% endfor %}</div>{% else %}<p class="empty">No moderation decisions yet.</p>{% endif %}
+</section>
+{% endblock %}

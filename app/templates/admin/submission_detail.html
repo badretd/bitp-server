@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ visit.location }} · bitp admin{% endblock %}
+{% block admin_content %}
+<a class="back" href="/admin/moderation">← Back to queue</a>
+<header class="admin-heading"><div><p class="section-label">submission {{ visit.id }}</p><h1>{{ visit.location }}</h1></div><span class="status status-{{ visit.moderation_status.value }}">{{ visit.moderation_status.value }}</span></header>
+<div class="detail-grid"><section>
+  {% if visit.screenshot_storage_key %}<img class="admin-full-shot" src="/admin/submissions/{{ visit.id }}/screenshot" alt="Screenshot from {{ visit.location }}">{% else %}<div class="admin-full-shot shot-empty">No screenshot supplied</div>{% endif %}
+  <div class="submission-note"><h2>Traveler note</h2><p class="note">{{ visit.note }}</p></div>
+</section><aside class="facts"><h2>Submission data</h2><dl><dt>Traveler</dt><dd>{{ visit.traveler_id }}</dd><dt>Traveler public ID</dt><dd>{{ visit.traveler.public_slug }}</dd><dt>Submitted</dt><dd>{{ visit.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</dd><dt>Platform</dt><dd>{{ visit.platform }}</dd><dt>Client version</dt><dd>{{ visit.client_version }}</dd><dt>Client submission ID</dt><dd>{{ visit.client_submission_id }}</dd>{% if visit.rejection_reason %}<dt>Rejection reason</dt><dd>{{ visit.rejection_reason }}</dd>{% endif %}</dl></aside></div>
+{% if can_moderate %}<section class="decision-panel"><h2>Moderate submission</h2><form method="post" action="/admin/submissions/{{ visit.id }}/moderate" hx-post="/admin/submissions/{{ visit.id }}/moderate" hx-target="#moderation-result" hx-swap="outerHTML" hx-disabled-elt="button">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label>Internal note<textarea name="internal_note" maxlength="1000" rows="3"></textarea></label><label>Rejection reason <span>(required when rejecting)</span><textarea name="rejection_reason" maxlength="500" rows="3"></textarea></label>
+  <div class="decision-actions"><button class="button approve" name="decision" value="approved" type="submit">Approve</button><button class="button reject" name="decision" value="rejected" type="submit">Reject</button></div>
+</form><div id="moderation-result" aria-live="polite"></div></section>{% endif %}
+<section class="admin-section"><h2>Moderation history</h2>{% if visit.moderation_events %}<ol class="history">{% for event in visit.moderation_events|reverse %}<li><span class="status status-{{ event.new_status.value }}">{{ event.new_status.value }}</span><div><strong>{{ event.previous_status.value if event.previous_status else 'new' }} → {{ event.new_status.value }}</strong><p>{{ "root" if event.performed_by_root else (event.moderator.display_name if event.moderator else "former admin") }} · {{ event.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>{% if event.internal_note %}<p class="note">{{ event.internal_note }}</p>{% endif %}</div></li>{% endfor %}</ol>{% else %}<p class="empty">No moderation decisions yet.</p>{% endif %}</section>
+{% endblock %}

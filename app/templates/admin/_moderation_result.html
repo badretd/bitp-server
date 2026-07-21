@@ -1,0 +1,5 @@
+<div id="moderation-result" class="moderation-result" aria-live="polite">
+  <p class="flash-success">{% if changed %}Decision saved.{% else %}This submission was already {{ visit.moderation_status.value }}; no duplicate event was added.{% endif %}</p>
+  <p>Current status: <span class="status status-{{ visit.moderation_status.value }}">{{ visit.moderation_status.value }}</span></p>
+  <p><a href="/admin/submissions/{{ visit.id }}">Refresh history</a> · <a href="/admin/moderation">Return to queue</a></p>
+</div>

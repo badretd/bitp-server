@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.router import api_router
 from app.lifespan import lifespan
+from app.web.admin import router as admin_router
 from app.web.admin_accounts import router as admin_accounts_router
 from app.web.auth import router as auth_router
 from app.web.public import router as public_router
@@ -21,6 +22,7 @@ def create_app() -> FastAPI:
     application.include_router(api_router)
     application.include_router(auth_router)
     application.include_router(admin_accounts_router)
+    application.include_router(admin_router)
     application.include_router(public_router)
 
     @application.middleware("http")
@@ -28,6 +30,7 @@ def create_app() -> FastAPI:
         response = await call_next(request)
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self'; style-src 'self'; "
+            "script-src 'self' https://cdn.jsdelivr.net; "
             "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
         )
         response.headers["X-Content-Type-Options"] = "nosniff"

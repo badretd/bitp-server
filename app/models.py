@@ -160,3 +160,39 @@ class Visit(Base):
     rejection_reason: Mapped[str | None] = mapped_column(Text)
 
     traveler: Mapped[Traveler] = relationship(back_populates="visits")
+    moderation_events: Mapped[list[ModerationEvent]] = relationship(
+        back_populates="visit", order_by="ModerationEvent.created_at"
+    )
+
+
+class ModerationEvent(Base):
+    __tablename__ = "moderation_events"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    visit_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("visits.id"), index=True)
+    previous_status: Mapped[ModerationStatus | None] = mapped_column(
+        Enum(
+            ModerationStatus,
+            name="moderation_status",
+            values_callable=lambda e: [x.value for x in e],
+        )
+    )
+    new_status: Mapped[ModerationStatus] = mapped_column(
+        Enum(
+            ModerationStatus,
+            name="moderation_status",
+            values_callable=lambda e: [x.value for x in e],
+        ),
+        index=True,
+    )
+    moderator_admin_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("admins.id"), index=True
+    )
+    performed_by_root: Mapped[bool] = mapped_column(default=False)
+    internal_note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, index=True
+    )
+
+    visit: Mapped[Visit] = relationship(back_populates="moderation_events")
+    moderator: Mapped[Admin | None] = relationship()
