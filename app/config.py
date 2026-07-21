@@ -30,6 +30,9 @@ class Settings(BaseSettings):
 
     LOCAL_STORAGE_PATH: Path = Path("./uploads")
     MAX_SCREENSHOT_SIZE_MB: int = Field(default=8, ge=1, le=50)
+    MAX_REQUEST_SIZE_MB: int = Field(default=10, ge=1, le=64)
+    SUBMISSION_RATE_LIMIT: int = Field(default=30, ge=1, le=1000)
+    RATE_LIMIT_WINDOW_SECONDS: int = Field(default=60, ge=1, le=3600)
     SESSION_COOKIE_SECURE: bool = False
     SESSION_COOKIE_SAMESITE: Literal["lax", "strict"] = "lax"
     SESSION_TTL_HOURS: int = Field(default=12, ge=1, le=168)
@@ -66,4 +69,4 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()  # type: ignore[call-arg]
+    return Settings()

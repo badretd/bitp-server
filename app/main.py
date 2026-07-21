@@ -1,9 +1,13 @@
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.router import api_router
+from app.config import get_settings
+from app.hardening import RequestHardeningMiddleware, SecurityHeadersMiddleware, configure_logging
 from app.lifespan import lifespan
 from app.web.admin import router as admin_router
 from app.web.admin_accounts import router as admin_accounts_router
@@ -13,6 +17,8 @@ from app.web.public import router as public_router
 
 
 def create_app() -> FastAPI:
+    settings = get_settings()
+    configure_logging()
     application = FastAPI(
         title="bitp server",
         version="0.1.0",
@@ -26,21 +32,6 @@ def create_app() -> FastAPI:
     application.include_router(admin_management_router)
     application.include_router(admin_router)
     application.include_router(public_router)
-
-    @application.middleware("http")
-    async def security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
-        response = await call_next(request)
-        response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; img-src 'self'; style-src 'self'; "
-            "script-src 'self' https://cdn.jsdelivr.net; "
-            "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
-        )
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
-        response.headers["X-Frame-Options"] = "DENY"
-        if request.url.path.startswith("/admin"):
-            response.headers["Cache-Control"] = "no-store"
-        return response
 
     @application.exception_handler(RequestValidationError)
     async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -58,6 +49,29 @@ def create_app() -> FastAPI:
                 }
             },
         )
+
+    @application.exception_handler(Exception)
+    async def unhandled_error(request: Request, exc: Exception) -> JSONResponse:
+        logging.getLogger("bitp.error").exception(
+            "unhandled request error",
+            exc_info=exc,
+            extra={"fields": {"method": request.method, "path": request.url.path}},
+        )
+        if request.url.path.startswith("/api/"):
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "An internal error occurred",
+                        "details": {},
+                    }
+                },
+            )
+        return JSONResponse(status_code=500, content={"detail": "An internal error occurred"})
+
+    application.add_middleware(RequestHardeningMiddleware, settings=settings)
+    application.add_middleware(SecurityHeadersMiddleware, settings=settings)
 
     return application
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from typing import cast
 
 from sqlalchemy import Select, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -65,4 +66,7 @@ async def list_public_visits(
 
 
 async def get_public_visit(session: AsyncSession, public_slug: str) -> Visit | None:
-    return await session.scalar(public_visit_query().where(Visit.public_slug == public_slug))
+    return cast(
+        Visit | None,
+        await session.scalar(public_visit_query().where(Visit.public_slug == public_slug)),
+    )

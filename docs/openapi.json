@@ -262,8 +262,17 @@
           "409": {
             "description": "The submission ID was reused with different content"
           },
+          "413": {
+            "description": "The request or screenshot exceeded its configured size limit"
+          },
+          "429": {
+            "description": "The peer exceeded the submission rate limit"
+          },
           "422": {
             "description": "Invalid fields or screenshot"
+          },
+          "500": {
+            "description": "A safe internal or storage error response"
           }
         }
       }

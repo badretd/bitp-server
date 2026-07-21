@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
+from typing import cast
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -63,7 +64,7 @@ async def find_valid_invitation(
     )
     if lock:
         statement = statement.with_for_update()
-    return await session.scalar(statement)
+    return cast(AdminInvitation | None, await session.scalar(statement))
 
 
 async def accept_invitation(

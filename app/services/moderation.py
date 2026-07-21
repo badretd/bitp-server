@@ -3,6 +3,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, time, timezone
+from typing import cast
 
 from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -94,13 +95,16 @@ async def list_queue(
 
 
 async def get_visit_detail(session: AsyncSession, visit_id: uuid.UUID) -> Visit | None:
-    return await session.scalar(
-        select(Visit)
-        .where(Visit.id == visit_id)
-        .options(
-            selectinload(Visit.traveler),
-            selectinload(Visit.moderation_events).selectinload(ModerationEvent.moderator),
-        )
+    return cast(
+        Visit | None,
+        await session.scalar(
+            select(Visit)
+            .where(Visit.id == visit_id)
+            .options(
+                selectinload(Visit.traveler),
+                selectinload(Visit.moderation_events).selectinload(ModerationEvent.moderator),
+            )
+        ),
     )
 
 
@@ -109,15 +113,12 @@ async def dashboard(
 ) -> tuple[DashboardStats, list[ModerationEvent]]:
     now = datetime.now(timezone.utc)  # noqa: UP017
     start_today = datetime.combine(now.date(), time.min, timezone.utc)  # noqa: UP017
-    counts = dict(
-        (
-            await session.execute(
-                select(Visit.moderation_status, func.count(Visit.id)).group_by(
-                    Visit.moderation_status
-                )
-            )
-        ).all()
-    )
+    count_rows = (
+        await session.execute(
+            select(Visit.moderation_status, func.count(Visit.id)).group_by(Visit.moderation_status)
+        )
+    ).all()
+    counts: dict[ModerationStatus, int] = {status: count for status, count in count_rows}
     active_admins = (
         await session.scalar(select(func.count(Admin.id)).where(Admin.is_active.is_(True))) or 0
     )

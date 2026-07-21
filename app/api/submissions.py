@@ -6,7 +6,7 @@ import re
 import secrets
 import uuid
 from pathlib import PurePath
-from typing import Annotated
+from typing import Annotated, cast
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile, status
 from fastapi.responses import JSONResponse
@@ -85,7 +85,10 @@ def _response(visit: Visit, status_code: int) -> JSONResponse:
 
 
 async def _existing(session: AsyncSession, submission_id: uuid.UUID) -> Visit | None:
-    return await session.scalar(select(Visit).where(Visit.client_submission_id == submission_id))
+    return cast(
+        Visit | None,
+        await session.scalar(select(Visit).where(Visit.client_submission_id == submission_id)),
+    )
 
 
 async def _touch_traveler(session: AsyncSession, traveler_id: uuid.UUID) -> None:
@@ -101,15 +104,20 @@ async def _touch_traveler(session: AsyncSession, traveler_id: uuid.UUID) -> None
     bind = session.get_bind()
     if bind.dialect.name == "postgresql":
         statement = postgresql_insert(Traveler).values(**values)
+        statement = statement.on_conflict_do_update(
+            index_elements=[Traveler.id],
+            set_={"last_seen_at": now, "visit_count": Traveler.visit_count + 1},
+        )
+        await session.execute(statement)
     elif bind.dialect.name == "sqlite":
-        statement = sqlite_insert(Traveler).values(**values)
+        sqlite_statement = sqlite_insert(Traveler).values(**values)
+        sqlite_statement = sqlite_statement.on_conflict_do_update(
+            index_elements=[Traveler.id],
+            set_={"last_seen_at": now, "visit_count": Traveler.visit_count + 1},
+        )
+        await session.execute(sqlite_statement)
     else:  # Application configuration permits PostgreSQL; SQLite is used by isolated tests.
         raise RuntimeError("Unsupported database dialect")
-    statement = statement.on_conflict_do_update(
-        index_elements=[Traveler.id],
-        set_={"last_seen_at": now, "visit_count": Traveler.visit_count + 1},
-    )
-    await session.execute(statement)
 
 
 @router.post(
@@ -121,7 +129,10 @@ async def _touch_traveler(session: AsyncSession, traveler_id: uuid.UUID) -> None
     responses={
         200: {"description": "An identical submission was already received"},
         409: {"description": "The submission ID was reused with different content"},
+        413: {"description": "The request or screenshot exceeded its configured size limit"},
+        429: {"description": "The peer exceeded the submission rate limit"},
         422: {"description": "Invalid fields or screenshot"},
+        500: {"description": "A safe internal or storage error response"},
     },
 )
 async def create_submission(
