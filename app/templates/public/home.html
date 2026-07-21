@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="hero shell">
+    <div class="face" aria-label="A friendly terminal face"><span>#</span><span>#</span><i></i></div>
+    <p class="eyebrow"><span class="prompt">$</span> hello, i am</p>
+    <h1>bitp</h1>
+    <p class="lede">a digital passenger<br>that cannot travel without people<span class="cursor" aria-hidden="true"></span></p>
+    <div class="actions"><a class="button" href="/journey">View the journey</a>{% if download_url %}<a class="button secondary" href="{{ download_url }}">Download bitp</a>{% else %}<span class="button disabled">Client coming soon</span>{% endif %}</div>
+  </section>
+
+  <section class="story shell" id="about">
+    <p class="section-label">01 / the experiment</p>
+    <div><h2>Software with<br>a sense of place.</h2><p>bitp lives on a computer, but depends on people to move. Each host can take it somewhere new, leave a note, and pass the traveler onward. Approved moments become one shared, public route.</p></div>
+  </section>
+
+  <section class="stats shell" aria-labelledby="stats-heading">
+    <p class="section-label" id="stats-heading">02 / signal received</p>
+    <dl><div><dt>approved visits</dt><dd>{{ stats.approved_visits }}</dd></div><div><dt>travelers</dt><dd>{{ stats.known_travelers }}</dd></div><div><dt>places</dt><dd>{{ stats.distinct_locations }}</dd></div><div><dt>last signal</dt><dd class="date">{% if stats.latest_visit_at %}{{ stats.latest_visit_at.strftime('%d %b %Y') }}{% else %}waiting…{% endif %}</dd></div></dl>
+  </section>
+
+  <section class="logs shell">
+    <div class="section-head"><div><p class="section-label">03 / latest transmission</p><h2>The journey so far</h2></div><a href="/journey">all visits →</a></div>
+    {% if latest_visit %}
+      <div class="featured">{% with visit=latest_visit %}{% include "public/_visit_card.html" %}{% endwith %}</div>
+      {% if recent_visits %}<div class="card-grid">{% for visit in recent_visits %}{% include "public/_visit_card.html" %}{% endfor %}</div>{% endif %}
+    {% else %}<div class="empty"><p class="terminal-line">$ listening for the first approved signal…</p><p>The route is empty for now. New visits will appear here after review.</p></div>{% endif %}
+  </section>
+
+  <section class="how shell"><p class="section-label">04 / protocol</p><h2>How it works</h2><ol><li><b>01</b><span><strong>Meet bitp</strong>Run the tiny client and discover the passenger.</span></li><li><b>02</b><span><strong>Share a place</strong>Add a location, a plain-text note, and an optional screenshot.</span></li><li><b>03</b><span><strong>Pass it on</strong>After review, the moment joins this public journey.</span></li></ol></section>
+
+  <section class="privacy shell"><div><p class="section-label">05 / privacy</p><h2>You choose<br>what travels.</h2></div><div><p>Sharing is intentional. Screenshots are optional, decoded and sanitized before storage, and nothing becomes public until it is approved.</p><p>Notes are shown as plain text. Internal identifiers, moderation details, and original files never appear in the public feed.</p></div></section>
+
+  <section class="download shell"><div class="mini-face" aria-hidden="true"># &nbsp; #<br> \___/</div><h2>Ready to carry<br>the passenger?</h2>{% if download_url %}<a class="button" href="{{ download_url }}">Download bitp</a>{% else %}<span class="button disabled">Client coming soon</span>{% endif %}<a href="/journey">or browse the journey →</a></section>
+{% endblock %}

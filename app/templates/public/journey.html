@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}The journey — bitp{% endblock %}
+{% block content %}
+  <header class="page-intro shell"><p class="section-label">public log / chronological</p><h1>The journey</h1><p>{{ total }} approved moment{% if total != 1 %}s{% endif %}, carried from person to person.</p></header>
+  <section class="feed shell" aria-label="Approved visits">
+    {% if visits %}<div class="card-grid">{% for visit in visits %}{% include "public/_visit_card.html" %}{% endfor %}</div>{% else %}<div class="empty"><p class="terminal-line">$ no approved visits yet</p><p>The first signal has not arrived. Check back soon.</p></div>{% endif %}
+    {% if pages > 1 %}<nav class="pagination" aria-label="Journey pages">{% if page > 1 %}<a class="button secondary" href="/journey?page={{ page - 1 }}">← Newer</a>{% endif %}<span>page {{ page }} / {{ pages }}</span>{% if page < pages %}<a class="button secondary" href="/journey?page={{ page + 1 }}">Older →</a>{% endif %}</nav>{% endif %}
+  </section>
+{% endblock %}

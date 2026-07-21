@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ visit.location }} — bitp journey{% endblock %}
+{% block content %}
+  <article class="visit-page shell">
+    <a class="back" href="/journey">← back to journey</a>
+    <header><p class="section-label">approved transmission / {{ visit.public_slug }}</p><h1>{{ visit.location }}</h1><div class="visit-meta"><span>traveler {{ visit.traveler.public_slug[:8] }}</span><time datetime="{{ (visit.approved_at or visit.created_at).isoformat() }}">{{ (visit.approved_at or visit.created_at).strftime('%d %B %Y, %H:%M UTC') }}</time></div></header>
+    {% if visit.screenshot_storage_key %}<figure><img src="/journey/{{ visit.public_slug }}/screenshot" alt="Screenshot from {{ visit.location }}"></figure>{% endif %}
+    <div class="message"><p class="section-label">field note</p><p class="note">{{ visit.note }}</p></div>
+  </article>
+{% endblock %}
