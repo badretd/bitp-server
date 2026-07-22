@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -16,6 +17,9 @@ from app.web.auth import router as auth_router
 from app.web.public import router as public_router
 
 
+APP_DIR = Path(__file__).resolve().parent
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
@@ -25,7 +29,9 @@ def create_app() -> FastAPI:
         description="API and website for the bitp digital traveler.",
         lifespan=lifespan,
     )
-    application.mount("/static", StaticFiles(directory="app/static"), name="static")
+    # Resolve assets from the package instead of the process working directory. This
+    # keeps CSS available when uvicorn is started by Docker, a service manager, or an IDE.
+    application.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
     application.include_router(api_router)
     application.include_router(auth_router)
     application.include_router(admin_accounts_router)

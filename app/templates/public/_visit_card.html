@@ -1,4 +1,5 @@
 <article class="visit-card">
+  <div class="card-index" aria-hidden="true">signal / {{ visit.public_slug[:6] }}</div>
   {% if visit.screenshot_storage_key %}
     <a class="shot" href="/journey/{{ visit.public_slug }}" tabindex="-1" aria-hidden="true">
       <img src="/journey/{{ visit.public_slug }}/screenshot" alt="Screenshot from {{ visit.location }}" loading="lazy" decoding="async">

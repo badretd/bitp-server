@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
   <section class="hero shell">
+    <p class="hero-coordinate" aria-hidden="true">56.8° N / signal 001</p>
     <div class="face" aria-label="A friendly terminal face"><span>#</span><span>#</span><i></i></div>
     <p class="eyebrow"><span class="prompt">$</span> hello, i am</p>
     <h1>bitp</h1>
     <p class="lede">a digital passenger<br>that cannot travel without people<span class="cursor" aria-hidden="true"></span></p>
+    <p class="hero-log" aria-hidden="true"><span>status</span> waiting for a carrier &nbsp;·&nbsp; <span>route</span> unknown</p>
     <div class="actions"><a class="button" href="/journey">View the journey</a>{% if download_url %}<a class="button secondary" href="{{ download_url }}">Download bitp</a>{% else %}<span class="button disabled">Client coming soon</span>{% endif %}</div>
   </section>
 
