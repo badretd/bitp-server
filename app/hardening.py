@@ -183,13 +183,24 @@ class SecurityHeadersMiddleware:
                     for key, value in message.get("headers", [])
                     if key.lower() not in managed_headers
                 ]
-                content_security_policy = (
-                    b"default-src 'self'; img-src 'self'; "
-                    b"style-src 'self' https://cdn.jsdelivr.net; "
-                    b"script-src 'self' https://cdn.jsdelivr.net; connect-src 'self'; "
-                    b"object-src 'none'; base-uri 'none'; form-action 'self'; "
-                    b"frame-ancestors 'none'"
-                )
+                if str(scope.get("path", "")).rstrip("/") == "/docs":
+                    content_security_policy = (
+                        b"default-src 'self'; "
+                        b"img-src 'self' https://fastapi.tiangolo.com; "
+                        b"style-src 'self' https://cdn.jsdelivr.net; "
+                        b"script-src 'self' https://cdn.jsdelivr.net "
+                        b"'sha256-QOOQu4W1oxGqd2nbXbxiA1Di6OHQOLQD+o+G9oWL8YY='; "
+                        b"connect-src 'self' https://cdn.jsdelivr.net; "
+                        b"object-src 'none'; base-uri 'none'; form-action 'self'; "
+                        b"frame-ancestors 'none'"
+                    )
+                else:
+                    content_security_policy = (
+                        b"default-src 'self'; img-src 'self'; style-src 'self'; "
+                        b"script-src 'self' https://cdn.jsdelivr.net; connect-src 'self'; "
+                        b"object-src 'none'; base-uri 'none'; form-action 'self'; "
+                        b"frame-ancestors 'none'"
+                    )
                 headers.extend(
                     [
                         (b"content-security-policy", content_security_policy),

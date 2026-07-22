@@ -7,18 +7,27 @@ from app.hardening import FixedWindowLimiter, RedactingJsonFormatter, redact
 from app.main import create_app
 
 
-async def test_security_policy_allows_swagger_ui_stylesheet() -> None:
+async def test_security_policy_allows_swagger_ui_resources() -> None:
     app = create_app()
 
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"
     ) as client:
-        response = await client.get("/docs")
+        docs_response = await client.get("/docs")
+        regular_response = await client.get("/api/v1/health")
 
-    assert response.status_code == 200
-    assert "style-src 'self' https://cdn.jsdelivr.net" in response.headers[
-        "content-security-policy"
-    ]
+    assert docs_response.status_code == 200
+    docs_policy = docs_response.headers["content-security-policy"]
+    assert "img-src 'self' https://fastapi.tiangolo.com" in docs_policy
+    assert "style-src 'self' https://cdn.jsdelivr.net" in docs_policy
+    assert "'sha256-QOOQu4W1oxGqd2nbXbxiA1Di6OHQOLQD+o+G9oWL8YY='" in docs_policy
+    assert "connect-src 'self' https://cdn.jsdelivr.net" in docs_policy
+    assert "'unsafe-inline'" not in docs_policy
+
+    assert regular_response.status_code == 200
+    regular_policy = regular_response.headers["content-security-policy"]
+    assert "img-src 'self'; style-src 'self';" in regular_policy
+    assert "style-src 'self' https://cdn.jsdelivr.net" not in regular_policy
 
 
 def test_redaction_handles_nested_structures() -> None:
