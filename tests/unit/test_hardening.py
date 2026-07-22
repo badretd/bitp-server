@@ -1,7 +1,24 @@
 import json
 import logging
 
+from httpx import ASGITransport, AsyncClient
+
 from app.hardening import FixedWindowLimiter, RedactingJsonFormatter, redact
+from app.main import create_app
+
+
+async def test_security_policy_allows_swagger_ui_stylesheet() -> None:
+    app = create_app()
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        response = await client.get("/docs")
+
+    assert response.status_code == 200
+    assert "style-src 'self' https://cdn.jsdelivr.net" in response.headers[
+        "content-security-policy"
+    ]
 
 
 def test_redaction_handles_nested_structures() -> None:

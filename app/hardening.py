@@ -184,7 +184,8 @@ class SecurityHeadersMiddleware:
                     if key.lower() not in managed_headers
                 ]
                 content_security_policy = (
-                    b"default-src 'self'; img-src 'self'; style-src 'self'; "
+                    b"default-src 'self'; img-src 'self'; "
+                    b"style-src 'self' https://cdn.jsdelivr.net; "
                     b"script-src 'self' https://cdn.jsdelivr.net; connect-src 'self'; "
                     b"object-src 'none'; base-uri 'none'; form-action 'self'; "
                     b"frame-ancestors 'none'"
