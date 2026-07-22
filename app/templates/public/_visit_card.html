@@ -1,15 +1,4 @@
 <article class="visit-card">
-  <div class="card-index" aria-hidden="true">signal / {{ visit.public_slug[:6] }}</div>
-  {% if visit.screenshot_storage_key %}
-    <a class="shot" href="/journey/{{ visit.public_slug }}" tabindex="-1" aria-hidden="true">
-      <img src="/journey/{{ visit.public_slug }}/screenshot" alt="Screenshot from {{ visit.location }}" loading="lazy" decoding="async">
-    </a>
-  {% else %}
-    <div class="shot shot-empty" aria-hidden="true"><span>[ no screenshot ]</span></div>
-  {% endif %}
-  <div class="visit-body">
-    <div class="visit-meta"><span>{{ visit.location }}</span><time datetime="{{ (visit.approved_at or visit.created_at).isoformat() }}">{{ (visit.approved_at or visit.created_at).strftime('%d %b %Y') }}</time></div>
-    <p class="note">{{ visit.note }}</p>
-    <div class="visit-foot"><span>traveler {{ visit.traveler.public_slug[:8] }}</span><a href="/journey/{{ visit.public_slug }}">open log →</a></div>
-  </div>
+  {% if visit.screenshot_storage_key %}<a class="shot" href="/journey/{{ visit.public_slug }}" tabindex="-1" aria-hidden="true"><img src="/journey/{{ visit.public_slug }}/screenshot" alt="Screenshot recorded in {{ visit.location }}" loading="lazy" decoding="async"></a>{% else %}<div class="shot shot-empty" aria-hidden="true"><span>[ screenshot not supplied ]</span></div>{% endif %}
+  <div class="visit-body"><p class="record-index">record / {{ visit.public_slug[:6] }}</p><div class="visit-meta"><span>{{ visit.location }}</span><time datetime="{{ (visit.approved_at or visit.created_at).isoformat() }}">{{ (visit.approved_at or visit.created_at).strftime('%d %b %Y') }}</time></div><p class="note">{{ visit.note }}</p><div class="visit-foot"><span>traveler {{ visit.traveler.public_slug[:8] }}</span><a href="/journey/{{ visit.public_slug }}">Open record →</a></div></div>
 </article>

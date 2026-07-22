@@ -4,23 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="bitp is a digital passenger traveling with a little help from people.">
+    <meta name="theme-color" content="#0b0b0a">
+    <meta name="description" content="bitp is a program hitchhiking between computers.">
     <title>{% block title %}bitp — a digital passenger{% endblock %}</title>
-    {# Keep assets origin-relative: reverse proxies may terminate HTTPS while the
-       application itself sees HTTP, making an absolute url_for() URL fail CSP. #}
-    <link rel="stylesheet" href="/static/css/site.css?v=3">
+    <link rel="stylesheet" href="/static/css/site.css?v=4">
     {% block head %}{% endblock %}
   </head>
   <body class="{% block body_class %}public-site{% endblock %}">
     <a class="skip-link" href="#content">Skip to content</a>
     <header class="site-header shell">
-      <a class="brand" href="/" aria-label="bitp home"><span class="brand-mark" aria-hidden="true">&gt;_</span> bitp<span class="brand-status" aria-hidden="true">online</span></a>
-      <nav aria-label="Main navigation"><a href="/journey">journey</a><a href="/#about">about</a></nav>
+      <a class="brand" href="/" aria-label="bitp home"><span class="brand-mark" aria-hidden="true">//</span> bitp <span class="brand-status">traveler online</span></a>
+      <nav aria-label="Main navigation"><a href="/journey">journey</a><a href="/#about">about</a><a href="/#download">download</a></nav>
     </header>
     <main id="content">{% block content %}{% endblock %}</main>
-    <footer class="shell">
-      <span>bitp — traveling with a little help from people</span>
-      <a href="/journey">follow the journey →</a>
-    </footer>
+    <footer class="shell"><span>bitp / waiting for the next ride</span><a href="/journey">open the public journal →</a></footer>
   </body>
 </html>
